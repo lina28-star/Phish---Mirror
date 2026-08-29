@@ -3,880 +3,1315 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhishMirror - Advanced Email Security</title>
+    <title>PhishMirror - Link Safety Checker & Email Defense</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --primary-blue: #4a90e2;
-            --light-blue: #e8f4ff;
-            --accent-blue: #2a6fc9;
-            --success-green: #34c759;
-            --light-green: #e8f7eb;
-            --accent-green: #2da44e;
-            --danger-color: #ff3b30;
-            --warning-color: #ffcc00;
-            --sidebar-width: 240px;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --sidebar-bg: #0b1329;
+            --primary-blue: #3b82f6;
+            --primary-hover: #2563eb;
+            --accent-cyan: #06b6d4;
+            --success-green: #10b981;
+            --warning-amber: #f59e0b;
+            --danger-red: #ef4444;
+            --purple-blocked: #8b5cf6;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --border-bright: #475569;
         }
         
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
         
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f8fbfe;
-            color: #333;
-        }
-        
-        .app {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
             display: flex;
-            height: 100vh;
+            flex-direction: column;
+            overflow-x: hidden;
         }
-        
-        /* Sidebar */
-        .sidebar {
-            width: var(--sidebar-width);
-            background: var(--light-blue);
-            border-right: 1px solid #c8e1ff;
-            padding: 16px;
-            overflow-y: auto;
+
+        /* Top Navigation Header */
+        header.app-header {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
-        
-        .compose-btn {
-            width: 100%;
-            padding: 12px;
-            background: var(--primary-blue);
-            color: white;
-            border: none;
-            border-radius: 24px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            margin-bottom: 20px;
-            transition: background 0.3s;
-        }
-        
-        .compose-btn:hover {
-            background: var(--accent-blue);
-        }
-        
-        .sidebar-nav {
-            list-style: none;
-        }
-        
-        .sidebar-nav li {
-            padding: 12px 16px;
-            cursor: pointer;
-            border-radius: 8px;
-            margin-bottom: 4px;
+
+        .brand-logo {
             display: flex;
             align-items: center;
             gap: 12px;
-            transition: background 0.2s;
+            font-size: 20px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
-        
-        .sidebar-nav li:hover {
-            background: #d9ecff;
+
+        .brand-logo .shield-icon {
+            font-size: 24px;
+            -webkit-text-fill-color: initial;
         }
-        
-        .sidebar-nav li.active {
-            background: var(--primary-blue);
-            color: white;
-            font-weight: 500;
-        }
-        
-        /* Main Content */
-        .main-content {
-            flex: 1;
+
+        .header-stats {
             display: flex;
-            flex-direction: column;
+            gap: 20px;
         }
-        
-        .topbar {
+
+        .stat-pill {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            background: white;
-            padding: 16px 24px;
-            border-bottom: 1px solid #e1e8f0;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
         }
-        
-        .search-box {
-            flex: 1;
-            margin: 0 20px;
-            padding: 12px 20px;
-            border-radius: 24px;
-            border: 1px solid #d1e3ff;
-            font-size: 14px;
-            background: #f8fbfe;
-            transition: all 0.3s;
-        }
-        
-        .search-box:focus {
-            outline: none;
+
+        .stat-pill:hover {
             border-color: var(--primary-blue);
-            box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
         }
-        
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            background: var(--primary-blue);
+
+        .stat-pill.active {
+            border-color: var(--accent-cyan);
+            background: rgba(6, 182, 212, 0.15);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+        }
+
+        .stat-pill .count {
+            color: var(--primary-blue);
+            font-weight: 700;
+        }
+
+        .filter-tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-tab-btn:hover {
+            color: var(--text-light);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .filter-tab-btn.active {
+            background: var(--card-bg);
+            color: var(--text-light);
+            border: 1px solid var(--border-bright);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        /* Main Container Layout */
+        .app-layout {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 61px);
+        }
+
+        /* Sidebar Navigation */
+        aside.sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .compose-btn {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-hover));
             color: white;
-            border-radius: 50%;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            transition: all 0.2s;
         }
-        
-        /* Email List */
-        .email-list {
-            background: #fff;
-            flex: 1;
-            overflow-y: auto;
+
+        .compose-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
         }
-        
-        .email-item {
+
+        .nav-menu {
+            list-style: none;
             display: flex;
-            justify-content: space-between;
-            padding: 16px;
-            border-bottom: 1px solid #f0f5ff;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nav-item {
+            padding: 10px 14px;
+            border-radius: 8px;
             cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+            display: flex;
             align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+        }
+
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--primary-blue);
+            font-weight: 600;
+            border-left: 3px solid var(--primary-blue);
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--card-bg);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* Main Workspace Area */
+        main.workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            background: var(--bg-dark);
+        }
+
+        /* Direct URL Analysis Bar */
+        .direct-checker-bar {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .direct-checker-bar input {
+            flex: 1;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-bright);
+            padding: 12px 18px;
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .direct-checker-bar input:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+
+        .scan-btn {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
             transition: background 0.2s;
         }
-        
-        .email-item:hover {
-            background: #f5faff;
+
+        .scan-btn:hover {
+            background: var(--primary-hover);
         }
-        
-        .email-item.unread {
-            background: var(--light-blue);
-        }
-        
-        .email-sender {
-            font-weight: 600;
-            width: 200px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        
-        .email-subject {
-            flex: 1;
-            padding: 0 16px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-        
-        .email-preview {
-            color: #666;
-            font-size: 14px;
-        }
-        
-        .email-time {
-            color: #888;
-            font-size: 12px;
-            white-space: nowrap;
-        }
-        
-        /* Email View */
-        .email-view {
-            background: #fff;
+
+        /* Content Views */
+        .view-pane {
+            display: none;
             padding: 24px;
-            border-top: 1px solid #e1e8f0;
-            max-height: 300px;
-            overflow-y: auto;
+            flex: 1;
         }
-        
-        .email-header {
-            margin-bottom: 20px;
+
+        .view-pane.active {
+            display: block;
         }
-        
-        .email-subject-large {
-            font-size: 20px;
+
+        /* Email List Grid */
+        .email-list-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .email-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .email-card:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .email-card.unread {
+            border-left: 4px solid var(--primary-blue);
+            background: #182238;
+        }
+
+        .email-header-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .email-sender-name {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--text-light);
+        }
+
+        .email-timestamp {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .email-subject-line {
+            font-size: 15px;
             font-weight: 600;
-            margin-bottom: 8px;
-            color: var(--accent-blue);
+            color: var(--accent-cyan);
         }
-        
-        .email-meta {
-            color: #666;
-            font-size: 14px;
+
+        .email-snippet {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
         }
-        
-        .email-body {
-            line-height: 1.6;
+
+        .email-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
         }
-        
-        .email-body a {
-            color: var(--primary-blue);
-            text-decoration: underline;
-            cursor: pointer;
+
+        .attack-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger-red);
+            border: 1px solid rgba(239, 68, 68, 0.3);
         }
-        
-        .email-body img {
-            max-width: 140px;
-            cursor: pointer;
-            border: 1px solid #ddd;
+
+        .attack-tag.safe-tag {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-green);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        /* Email Reader Modal View */
+        .reader-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .reader-subject {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--text-light);
+        }
+
+        .reader-meta-box {
+            background: var(--bg-dark);
+            padding: 14px 18px;
             border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 13px;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
         }
-        
-        /* Scan Page */
-        .scan-page {
+
+        .reader-body-content {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #cbd5e1;
+            white-space: pre-line;
+        }
+
+        .link-trigger-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--primary-blue);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 12px 0;
+            transition: all 0.2s;
+        }
+
+        .link-trigger-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .qr-trigger-box {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            background: white;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 12px 0;
+            border: 3px solid var(--primary-blue);
+        }
+
+        .qr-trigger-box img {
+            width: 140px;
+            height: 140px;
+        }
+
+        .qr-trigger-box span {
+            color: #0f172a;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Scanning Animation Modal */
+        .scan-overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.95);
+            inset: 0;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
             z-index: 1000;
             align-items: center;
             justify-content: center;
         }
-        
-        .scan-container {
-            text-align: center;
-            padding: 40px;
-            background: white;
+
+        .scan-overlay.active {
+            display: flex;
+        }
+
+        .scan-modal {
+            background: var(--card-bg);
+            border: 1px solid var(--border-bright);
             border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            max-width: 500px;
-            width: 90%;
-            border: 1px solid #e1e8f0;
+            padding: 40px;
+            width: 500px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
         }
-        
-        .qr-scanner {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            margin: 20px auto;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 2px solid #d1e3ff;
+
+        .radar-spinner {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(59, 130, 246, 0.2);
+            border-top: 4px solid var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
         }
-        
-        .qr-scanner img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
         }
-        
-        .scan-line {
-            position: absolute;
-            width: 100%;
-            height: 3px;
-            background: var(--primary-blue);
-            top: 0;
-            animation: scan 2s linear infinite;
+
+        .scan-status-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            min-height: 24px;
         }
-        
-        @keyframes scan {
-            0% { top: 0; }
-            50% { top: 197px; }
-            100% { top: 0; }
-        }
-        
+
         /* SOC Dashboard */
-        .soc-dashboard {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.98);
-            z-index: 1001;
-            overflow-y: auto;
+        .soc-dashboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
         }
-        
-        .soc-container {
-            max-width: 1000px;
-            margin: 40px auto;
+
+        .soc-header-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+        }
+
+        .soc-header-card.safe { border-left: 6px solid var(--success-green); }
+        .soc-header-card.suspicious { border-left: 6px solid var(--warning-amber); }
+        .soc-header-card.unsafe { border-left: 6px solid var(--danger-red); }
+
+        .threat-title-group h2 {
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .threat-title-group.safe h2 { color: var(--success-green); }
+        .threat-title-group.suspicious h2 { color: var(--warning-amber); }
+        .threat-title-group.unsafe h2 { color: var(--danger-red); }
+
+        .threat-score-gauge {
+            text-align: right;
+        }
+
+        .score-number {
+            font-size: 36px;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .score-number.safe { color: var(--success-green); }
+        .score-number.suspicious { color: var(--warning-amber); }
+        .score-number.unsafe { color: var(--danger-red); }
+
+        /* Step-by-Step Flow Grid (Section 4 from PDF) */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 16px;
+        }
+
+        .building-block-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .building-block-card h3 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .block-finding-box {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #cbd5e1;
+        }
+
+        .block-finding-box.alert {
+            border-color: rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+        }
+
+        .block-finding-box.pass {
+            border-color: rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.1);
+            color: #6ee7b7;
+        }
+
+        /* Pseudocode Section (Section 5 from PDF) */
+        .pseudocode-card {
+            background: #0b1329;
+            border: 1px solid var(--border-bright);
+            border-radius: 12px;
             padding: 20px;
         }
-        
-        .soc-card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-            padding: 24px;
-            margin-bottom: 20px;
-            border: 1px solid #e1e8f0;
+
+        .pseudocode-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
-        
-        .soc-card.safe {
-            border-left: 6px solid var(--success-green);
+
+        .rule-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 3px solid var(--border-color);
+            padding: 10px 14px;
+            margin-bottom: 10px;
+            border-radius: 0 6px 6px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
         }
-        
-        .soc-card.suspicious {
-            border-left: 6px solid var(--warning-color);
+
+        .rule-item.triggered {
+            border-left-color: var(--danger-red);
+            background: rgba(239, 68, 68, 0.1);
         }
-        
-        .soc-card.unsafe {
-            border-left: 6px solid var(--danger-color);
+
+        .rule-status-badge {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-bottom: 4px;
         }
-        
-        .threat-level {
-            font-size: 24px;
-            font-weight: bold;
-            margin-bottom: 16px;
+
+        .rule-status-badge.triggered { background: var(--danger-red); color: white; }
+        .rule-status-badge.passed { background: var(--success-green); color: white; }
+
+        /* Action Buttons Grid */
+        .action-bar {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 10px;
         }
-        
-        .threat-level.safe { color: var(--success-green); }
-        .threat-level.suspicious { color: var(--warning-color); }
-        .threat-level.unsafe { color: var(--danger-color); }
-        
-        .reason-box {
-            background: #f8fbfe;
-            padding: 16px;
-            border-radius: 8px;
-            margin: 16px 0;
-            border: 1px solid #e1e8f0;
-        }
-        
-        .reason-item {
-            padding: 8px 0;
-            border-bottom: 1px solid #e1e8f0;
-        }
-        
-        .reason-item:last-child {
-            border-bottom: none;
-        }
-        
+
         .btn {
             padding: 12px 24px;
-            border: none;
             border-radius: 8px;
-            cursor: pointer;
-            font-weight: 500;
-            margin: 8px 4px;
-            transition: all 0.3s;
-        }
-        
-        .btn-primary {
-            background: var(--primary-blue);
-            color: white;
-        }
-        
-        .btn-success {
-            background: var(--success-green);
-            color: white;
-        }
-        
-        .btn-danger {
-            background: var(--danger-color);
-            color: white;
-        }
-        
-        .btn-warning {
-            background: var(--warning-color);
-            color: white;
-        }
-        
-        .btn:hover {
-            opacity: 0.9;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        
-        .fake-login {
-            background: #fff;
-            border: 2px solid var(--danger-color);
-            padding: 20px;
-            max-width: 400px;
-            margin: 20px auto;
-            border-radius: 12px;
-            text-align: left;
-        }
-        
-        .fake-login h3 {
-            color: var(--danger-color);
-            text-align: center;
-            margin-bottom: 16px;
-        }
-        
-        .fake-login input {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0;
-            border: 1px solid #ddd;
-            border-radius: 6px;
-        }
-        
-        .fake-login button {
-            width: 100%;
-            padding: 12px;
-            background: var(--danger-color);
-            color: white;
+            font-weight: 600;
+            font-size: 14px;
             border: none;
-            border-radius: 6px;
             cursor: pointer;
-            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
         }
-        
-        .analysis-score {
-            font-size: 18px;
-            font-weight: bold;
-            margin: 16px 0;
+
+        .btn-success { background: var(--success-green); color: white; }
+        .btn-danger { background: var(--danger-red); color: white; }
+        .btn-warning { background: var(--warning-amber); color: #0f172a; }
+        .btn-secondary { background: var(--border-bright); color: white; }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.1);
         }
-        
-        .status-badge {
-            padding: 4px 12px;
+
+        /* Simulated Phishing Portal */
+        .phishing-sim-box {
+            background: #450a0a;
+            border: 2px solid var(--danger-red);
             border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            margin-left: 8px;
+            padding: 24px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
         }
-        
-        .status-safe { background: var(--success-green); color: white; }
-        .status-suspicious { background: var(--warning-color); color: white; }
-        .status-unsafe { background: var(--danger-color); color: white; }
+
+        .phishing-sim-box h3 {
+            color: var(--danger-red);
+            font-size: 18px;
+        }
+
+        .phishing-form {
+            width: 100%;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .phishing-form input {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-dark);
+            color: white;
+        }
     </style>
 </head>
 <body>
-    <div class="app">
-        <!-- Sidebar -->
+
+    <!-- Header Bar -->
+    <header class="app-header">
+        <div class="brand-logo">
+            <span class="shield-icon">🛡️</span> PhishMirror Security Engine
+        </div>
+        <div class="header-stats">
+            <div class="stat-pill" id="pillTotal" onclick="filterRecordsView('all')" title="Click to view all scanned link records">Total Scanned: <span class="count" id="statTotal">0</span></div>
+            <div class="stat-pill" id="pillSafe" onclick="filterRecordsView('safe')" title="Click to view Safe link records">Safe: <span class="count" style="color: var(--success-green);" id="statSafe">0</span></div>
+            <div class="stat-pill" id="pillSuspicious" onclick="filterRecordsView('suspicious')" title="Click to view Suspicious link records">Suspicious: <span class="count" style="color: var(--warning-amber);" id="statSuspicious">0</span></div>
+            <div class="stat-pill" id="pillUnsafe" onclick="filterRecordsView('unsafe')" title="Click to view Unsafe link records">Unsafe: <span class="count" style="color: var(--danger-red);" id="statUnsafe">0</span></div>
+        </div>
+    </header>
+
+    <!-- Main App Layout -->
+    <div class="app-layout">
+        
+        <!-- Sidebar Navigation -->
         <aside class="sidebar">
-            <button class="compose-btn" onclick="showComposeModal()">✉️ Compose</button>
-            <ul class="sidebar-nav">
-                <li class="active">📥 All Inboxes</li>
-                <li>📨 Primary</li>
-                <li>🏷️ Promotions</li>
-                <li>👥 Social</li>
-                <li>🔔 Updates</li>
-                <li>⭐ Starred</li>
-                <li>⏰ Snoozed</li>
-                <li>❗ Important</li>
-                <li>📤 Sent</li>
-                <li>🗓️ Scheduled</li>
-                <li>📦 Outbox</li>
-                <li>📝 Drafts</li>
-                <li>📂 All Mail</li>
-                <li>🚫 Spam</li>
-                <li>🗑️ Bin</li>
-                <li>⚙️ Settings</li>
+            <button class="compose-btn" onclick="switchView('checker')">🔍 Direct Link Checker</button>
+            <ul class="nav-menu">
+                <li class="nav-item active" id="navInbox" onclick="switchView('inbox')">
+                    📥 Security Inbox <span class="nav-badge" id="inboxCount">7</span>
+                </li>
+                <li class="nav-item" id="navChecker" onclick="switchView('checker')">
+                    🔗 Direct Link Scanner
+                </li>
+                <li class="nav-item" id="navRecords" onclick="filterRecordsView('all')">
+                    📋 Threat Audit Records
+                </li>
+                <li class="nav-item" id="navSOC" onclick="switchView('soc')">
+                    📊 SOC Analysis Dashboard
+                </li>
+                <li class="nav-item" onclick="alert('Blocklist Database: 7 active phishing domains blocked')">
+                    🚫 Threat Blocklist
+                </li>
             </ul>
         </aside>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <header class="topbar">
-                <h2 style="color: var(--accent-blue);">📩 PhishMirror Inbox</h2>
-                <input type="text" class="search-box" placeholder="Search mail...">
-                <div class="user-avatar">AB</div>
-            </header>
+        <!-- Main Workspace Area -->
+        <main class="workspace">
 
-            <section class="email-list" id="emailList">
-                <!-- Emails will be loaded here -->
-            </section>
+            <!-- Direct URL Checker Bar -->
+            <div class="direct-checker-bar">
+                <input type="text" id="directUrlInput" placeholder="Paste any suspicious link (e.g. paypa1.com, paypal.com.verify-login.net, bit.ly/sbi-verify)...">
+                <button class="scan-btn" onclick="startDirectAnalysis()">🛡️ Run Link Safety Scan</button>
+            </div>
 
-            <section class="email-view" id="emailView">
-                <div class="email-header">
-                    <div class="email-subject-large" id="emailSubject">Select an email to view</div>
-                    <div class="email-meta" id="emailMeta"></div>
-                </div>
-                <div class="email-body" id="emailBody">
-                    Email content will appear here. Click on any link or QR code to analyze for phishing.
+            <!-- View 1: Email Inbox -->
+            <section class="view-pane active" id="inboxPane">
+                <h2 style="font-size: 18px; margin-bottom: 16px; color: var(--text-light);">📩 Incoming Mail & Intercepted Links</h2>
+                <div class="email-list-container" id="emailList">
+                    <!-- Populated dynamically -->
                 </div>
             </section>
+
+            <!-- View 2: Email Reader View -->
+            <section class="view-pane" id="readerPane">
+                <button class="btn btn-secondary" style="margin-bottom: 16px;" onclick="switchView('inbox')">← Back to Inbox</button>
+                <div class="reader-card" id="readerContent">
+                    <!-- Dynamic email details -->
+                </div>
+            </section>
+
+            <!-- View 3: SOC Analysis Dashboard (PDF Step-by-Step Breakdown) -->
+            <section class="view-pane" id="socPane">
+                <button class="btn btn-secondary" style="margin-bottom: 16px;" onclick="switchView('inbox')">← Back to Inbox</button>
+                <div class="soc-dashboard-container" id="socContainer">
+                    <p style="color: var(--text-muted);">Select or scan a link to view the multi-layered security analysis breakdown.</p>
+                </div>
+            </section>
+
+            <!-- View 4: Threat Audit Records & Filter View -->
+            <section class="view-pane" id="recordsPane">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+                    <h2 style="font-size: 20px; color: var(--text-light); display: flex; align-items: center; gap: 10px;">
+                        📋 Scanned Link Audit Records & Threat Reasons
+                    </h2>
+                    
+                    <div style="display: flex; gap: 8px; background: var(--sidebar-bg); padding: 4px; border-radius: 8px; border: 1px solid var(--border-color);">
+                        <button class="filter-tab-btn active" id="tabFilterAll" onclick="filterRecordsView('all')">All Scanned</button>
+                        <button class="filter-tab-btn" id="tabFilterSafe" onclick="filterRecordsView('safe')" style="color: var(--success-green);">Safe</button>
+                        <button class="filter-tab-btn" id="tabFilterSuspicious" onclick="filterRecordsView('suspicious')" style="color: var(--warning-amber);">Suspicious</button>
+                        <button class="filter-tab-btn" id="tabFilterUnsafe" onclick="filterRecordsView('unsafe')" style="color: var(--danger-red);">Unsafe</button>
+                    </div>
+                </div>
+
+                <div id="recordsListContainer" style="display: flex; flex-direction: column; gap: 16px;">
+                    <!-- Dynamically rendered matching records -->
+                </div>
+            </section>
+
         </main>
     </div>
 
-    <!-- Scan Page -->
-    <div class="scan-page" id="scanPage">
-        <div class="scan-container">
-            <h1 id="scanTitle" style="color: var(--accent-blue);">Scanning Content...</h1>
-            <div id="scanContent">
-                <!-- Dynamic content for URL or QR scanning -->
-            </div>
-            <div class="scan-status" id="scanStatus">Initializing security analysis...</div>
-            <button class="btn btn-primary" id="viewAnalysisBtn" style="display: none;" onclick="showSOCDashboard()">
-                View Detailed Analysis
-            </button>
-        </div>
-    </div>
-
-    <!-- SOC Dashboard -->
-    <div class="soc-dashboard" id="socDashboard">
-        <div class="soc-container">
-            <h1 style="color: var(--accent-blue);">🛡️ PhishMirror SOC Dashboard</h1>
-            
-            <div class="soc-card" id="socAnalysisCard">
-                <div class="threat-level" id="threatLevel">Analysis Results</div>
-                
-                <div class="analysis-details">
-                    <p><strong>Target:</strong> <span id="analysisTarget"></span></p>
-                    <p><strong>Sender:</strong> <span id="analysisSender"></span></p>
-                    <p><strong>Subject:</strong> <span id="analysisSubject"></span></p>
-                    <div class="analysis-score" id="analysisScore">Risk Score: 0/100</div>
-                </div>
-                
-                <div class="reason-box">
-                    <h3>Security Analysis Results:</h3>
-                    <div id="analysisReasons">
-                        <!-- Reasons will be populated here -->
-                    </div>
-                </div>
-                
-                <div id="actionButtons">
-                    <!-- Action buttons will be populated based on analysis -->
-                </div>
-                
-                <div id="fakeLoginSection" style="display: none;">
-                    <!-- Fake login simulation for unsafe links -->
-                </div>
-            </div>
-            
-            <button class="btn btn-primary" onclick="backToInbox()">← Back to Inbox</button>
+    <!-- Scanning Overlay Animation -->
+    <div class="scan-overlay" id="scanOverlay">
+        <div class="scan-modal">
+            <div class="radar-spinner"></div>
+            <h3 style="font-size: 20px; color: var(--text-light);">Interception Bouncer Active</h3>
+            <p class="scan-status-text" id="scanStatusText">Initializing security analysis...</p>
         </div>
     </div>
 
     <script>
-        let currentAnalysis = null;
+        let emailsCache = [];
         let currentEmail = null;
-        let currentScanType = ''; // 'url' or 'qr'
-        let currentScanData = '';
+        let currentAnalysis = null;
 
-        // Sample emails data
-        const sampleEmails = [
-            {
-                id: 1,
-                sender: 'CFO <cfo@company.com>',
-                subject: 'Urgent Payment Approval Required',
-                body: `Dear Team,\n\nPlease approve the pending vendor payment of ₹4,50,000 immediately to avoid delays.\n\nReference: INV-2025-0045\n\n<button onclick="analyzeContent('http://payrol1-company.com/secure', 'url')">http://payrol1-company.com/secure</button>\n\nRegards,\nFinance Office`,
-                time: '11:24 AM',
-                unread: true
-            },
-            {
-                id: 2,
-                sender: 'HR Department <hr@company.com>',
-                subject: 'Aadhaar Verification Needed',
-                body: `Dear Employee,\n\nAs part of our KYC update, please complete Aadhaar verification by EOD.\n\n<button onclick="analyzeContent('http://aadhaar-verify-secure.net/update', 'url')">Complete verification</button>\n\nRegards,\nHR Team`,
-                time: '10:58 AM',
-                unread: true
-            },
-            {
-                id: 3,
-                sender: 'SBI Alerts <alerts@sbi.com>',
-                subject: 'Security Update Required',
-                body: `Dear Customer,\n\nPlease update your security information:\n\n<button onclick="analyzeContent('https://www.onlinesbi.sbi/secure', 'url')">https://www.onlinesbi.sbi/secure</button>\n\nSincerely,\nSBI Security Team`,
-                time: '12:45 PM',
-                unread: false
-            },
-            {
-                id: 4,
-                sender: 'Bank Alert <alerts@bank-secure.com>',
-                subject: 'Quick Access via QR',
-                body: `Dear Customer,\n\nFor your convenience, scan the QR below:\n\n<img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://www.onlinesbi.sbi/" width="140" onclick="analyzeContent('https://www.onlinesbi.sbi/', 'qr')" alt="Safe QR">\n\nRegards,\nBank Team`,
-                time: '07:45 AM',
-                unread: false
+        // Fetch emails from backend Flask API
+        async function loadEmails() {
+            try {
+                const res = await fetch('/api/emails');
+                const data = await res.json();
+                emailsCache = data.emails;
+                renderInbox();
+                updateStats();
+            } catch (err) {
+                console.error("Failed to load emails:", err);
             }
-        ];
+        }
 
-        // Initialize the inbox
-        function loadEmails() {
-            const emailList = document.getElementById('emailList');
-            emailList.innerHTML = '';
+        // Render Email List
+        function renderInbox() {
+            const container = document.getElementById('emailList');
+            container.innerHTML = '';
+            document.getElementById('inboxCount').textContent = emailsCache.length;
 
-            sampleEmails.forEach(email => {
-                const emailItem = document.createElement('div');
-                emailItem.className = `email-item ${email.unread ? 'unread' : ''}`;
-                emailItem.innerHTML = `
-                    <div class="email-sender">${escapeHtml(email.sender)}</div>
-                    <div class="email-subject">
-                        <strong>${escapeHtml(email.subject)}</strong>
-                        <span class="email-preview"> - ${escapeHtml(email.body.substring(0, 60))}...</span>
+            emailsCache.forEach(email => {
+                const card = document.createElement('div');
+                card.className = `email-card ${email.unread ? 'unread' : ''}`;
+                
+                // Identify attack vector tag from subject
+                let attackTag = '<span class="attack-tag safe-tag">Verified Official</span>';
+                if (email.subject.includes('Disbursement')) attackTag = '<span class="attack-tag">2.1 Edit Distance / Typosquatting</span>';
+                else if (email.subject.includes('Verification Required')) attackTag = '<span class="attack-tag">2.3 Decoy Subdomain</span>';
+                else if (email.subject.includes('Apple ID')) attackTag = '<span class="attack-tag">2.2 Homoglyph Attack</span>';
+                else if (email.subject.includes('Quick Online SBI')) attackTag = '<span class="attack-tag">3.3 Redirect Chain</span>';
+                else if (email.subject.includes('Aadhaar')) attackTag = '<span class="attack-tag">3.1 Young Domain (WHOIS)</span>';
+                else if (email.subject.includes('Scan QR')) attackTag = '<span class="attack-tag">📱 Phishing QR Code</span>';
+
+                card.innerHTML = `
+                    <div class="email-header-meta">
+                        <span class="email-sender-name">${escapeHtml(email.sender)}</span>
+                        <span class="email-timestamp">${new Date(email.received_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
                     </div>
-                    <div class="email-time">${email.time}</div>
+                    <div class="email-subject-line">${escapeHtml(email.subject)}</div>
+                    <div class="email-snippet">${escapeHtml(email.body.substring(0, 90))}...</div>
+                    <div class="email-tags">${attackTag}</div>
                 `;
-                emailItem.addEventListener('click', () => viewEmail(email.id));
-                emailList.appendChild(emailItem);
+                card.onclick = () => openEmailReader(email.id);
+                container.appendChild(card);
             });
         }
 
-        // View email details
-        function viewEmail(emailId) {
-            const email = sampleEmails.find(e => e.id === emailId);
-            if (!email) return;
+        // Open Email Reader
+        function openEmailReader(id) {
+            currentEmail = emailsCache.find(e => e.id === id);
+            if (!currentEmail) return;
 
-            currentEmail = email;
-            
-            document.getElementById('emailSubject').textContent = email.subject;
-            document.getElementById('emailMeta').innerHTML = `
-                From: ${escapeHtml(email.sender)}<br>
-                Date: ${new Date().toLocaleString()}
-            `;
-            document.getElementById('emailBody').innerHTML = email.body.replace(/\n/g, '<br>');
-            
-            // Mark as read
-            email.unread = false;
-            loadEmails();
-        }
+            currentEmail.unread = false;
+            renderInbox();
 
-        // Analyze content (URL or QR)
-        function analyzeContent(data, type) {
-            currentScanType = type;
-            currentScanData = data;
+            const container = document.getElementById('readerContent');
             
-            const scanPage = document.getElementById('scanPage');
-            const scanTitle = document.getElementById('scanTitle');
-            const scanContent = document.getElementById('scanContent');
-            const scanStatus = document.getElementById('scanStatus');
-            const viewAnalysisBtn = document.getElementById('viewAnalysisBtn');
-            
-            scanPage.style.display = 'flex';
-            viewAnalysisBtn.style.display = 'none';
-            
-            if (type === 'url') {
-                scanTitle.textContent = '🔗 Scanning URL...';
-                scanContent.innerHTML = `
-                    <p><strong>URL:</strong> ${escapeHtml(data)}</p>
-                    <p><strong>Sender:</strong> ${currentEmail ? escapeHtml(currentEmail.sender) : 'Unknown'}</p>
-                `;
-            } else {
-                scanTitle.textContent = '📱 Scanning QR Code...';
-                scanContent.innerHTML = `
-                    <div class="qr-scanner">
-                        <img src="${data}" alt="QR Code">
-                        <div class="scan-line"></div>
+            // Format clickable links & QR codes in body
+            let bodyHTML = escapeHtml(currentEmail.body);
+
+            // Replace plain links with safety scan triggers
+            bodyHTML = bodyHTML.replace(/(https?:\/\/[^\s]+)/g, (match) => {
+                return `<br><button class="link-trigger-btn" onclick="triggerLinkScan('${match}')">🔗 Intercept & Scan Link: <strong>${match}</strong></button><br>`;
+            });
+
+            // If QR code email, show QR scanner trigger
+            let qrHTML = '';
+            if (currentEmail.subject.includes('Scan QR')) {
+                qrHTML = `
+                    <div class="qr-trigger-box" onclick="triggerQRScan('http://paypal.com.verify-login.net/')">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=http://paypal.com.verify-login.net/" alt="Phishing QR">
+                        <span>📱 Click to Scan QR Code Target</span>
                     </div>
                 `;
             }
-            
-            scanStatus.textContent = 'Initializing security analysis...';
-            
-            // Simulate scanning process
-            setTimeout(() => {
-                scanStatus.textContent = 'Analyzing content structure...';
-            }, 800);
-            
-            setTimeout(() => {
-                scanStatus.textContent = 'Checking domain reputation...';
-            }, 1600);
-            
-            setTimeout(() => {
-                scanStatus.textContent = 'Running sandbox analysis...';
-            }, 2400);
-            
-            setTimeout(() => {
-                scanStatus.textContent = '✅ Security analysis complete';
-                viewAnalysisBtn.style.display = 'inline-block';
-                
-                // Perform actual analysis
-                performAnalysis(data, type);
-            }, 3200);
+
+            container.innerHTML = `
+                <div class="reader-subject">${escapeHtml(currentEmail.subject)}</div>
+                <div class="reader-meta-box">
+                    <span>From: <strong>${escapeHtml(currentEmail.sender)}</strong></span>
+                    <span>Received: ${new Date(currentEmail.received_at).toLocaleString()}</span>
+                </div>
+                <div class="reader-body-content">${bodyHTML}</div>
+                ${qrHTML}
+            `;
+
+            switchView('reader');
         }
 
-        // Perform actual analysis via API
-        async function performAnalysis(data, type) {
+        let activeRecordFilter = 'all';
+
+        // Switch active UI panes
+        function switchView(viewName) {
+            document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            if (viewName === 'inbox') {
+                document.getElementById('inboxPane').classList.add('active');
+                document.getElementById('navInbox').classList.add('active');
+            } else if (viewName === 'reader') {
+                document.getElementById('readerPane').classList.add('active');
+            } else if (viewName === 'soc') {
+                document.getElementById('socPane').classList.add('active');
+                document.getElementById('navSOC').classList.add('active');
+            } else if (viewName === 'records') {
+                document.getElementById('recordsPane').classList.add('active');
+                document.getElementById('navRecords').classList.add('active');
+            } else if (viewName === 'checker') {
+                document.getElementById('inboxPane').classList.add('active');
+                document.getElementById('navChecker').classList.add('active');
+                document.getElementById('directUrlInput').focus();
+            }
+        }
+
+        async function filterRecordsView(statusFilter = 'all') {
+            activeRecordFilter = statusFilter;
+            
+            // Highlight pill in header
+            document.querySelectorAll('.stat-pill').forEach(p => p.classList.remove('active'));
+            if (statusFilter === 'all') document.getElementById('pillTotal')?.classList.add('active');
+            if (statusFilter === 'safe') document.getElementById('pillSafe')?.classList.add('active');
+            if (statusFilter === 'suspicious') document.getElementById('pillSuspicious')?.classList.add('active');
+            if (statusFilter === 'unsafe') document.getElementById('pillUnsafe')?.classList.add('active');
+
+            // Highlight tab in records pane
+            document.querySelectorAll('.filter-tab-btn').forEach(b => b.classList.remove('active'));
+            if (statusFilter === 'all') document.getElementById('tabFilterAll')?.classList.add('active');
+            if (statusFilter === 'safe') document.getElementById('tabFilterSafe')?.classList.add('active');
+            if (statusFilter === 'suspicious') document.getElementById('tabFilterSuspicious')?.classList.add('active');
+            if (statusFilter === 'unsafe') document.getElementById('tabFilterUnsafe')?.classList.add('active');
+
+            switchView('records');
+            await renderRecordsList();
+        }
+
+        async function renderRecordsList() {
+            const container = document.getElementById('recordsListContainer');
+            container.innerHTML = '<p style="color: var(--text-muted);">Loading audit history...</p>';
+
             try {
-                let endpoint, payload;
-                
-                if (type === 'url') {
-                    endpoint = '/api/analyze/url';
-                    payload = { url: data };
-                } else {
-                    endpoint = '/api/analyze/qr';
-                    payload = { qr_data: data };
-                }
-                
-                const response = await fetch(endpoint, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(payload)
-                });
-                
-                currentAnalysis = await response.json();
-                
-            } catch (error) {
-                console.error('Analysis error:', error);
-                // Fallback to client-side analysis
-                currentAnalysis = performClientSideAnalysis(data, type);
-            }
-        }
+                const res = await fetch('/api/history');
+                const data = await res.json();
+                const history = data.history || [];
 
-        // Client-side fallback analysis
-        function performClientSideAnalysis(data, type) {
-            let score = 0;
-            let reasons = [];
-            
-            if (type === 'url') {
-                // URL analysis
-                if (data.includes('payrol1') || data.includes('verify-secure')) {
-                    score = 75;
-                    reasons = [
-                        'Typosquatting detected (payrol1 instead of payroll)',
-                        'Suspicious domain structure',
-                        'URL uses HTTP instead of HTTPS'
-                    ];
-                } else if (data.includes('onlinesbi.sbi')) {
-                    score = 10;
-                    reasons = ['Verified official domain', 'HTTPS secured connection'];
-                } else {
-                    score = 30;
-                    reasons = ['Unknown domain reputation', 'Further analysis recommended'];
-                }
-            } else {
-                // QR analysis
-                if (data.includes('onlinesbi.sbi')) {
-                    score = 15;
-                    reasons = ['QR points to verified domain'];
-                } else {
-                    score = 45;
-                    reasons = ['QR content requires verification'];
-                }
-            }
-            
-            return {
-                status: score >= 50 ? 'unsafe' : score >= 25 ? 'suspicious' : 'safe',
-                score: score,
-                reasons: reasons
-            };
-        }
+                updateStats();
 
-        // Show SOC Dashboard
-        function showSOCDashboard() {
-            document.getElementById('scanPage').style.display = 'none';
-            document.getElementById('socDashboard').style.display = 'block';
-            
-            const analysis = currentAnalysis || performClientSideAnalysis(currentScanData, currentScanType);
-            
-            // Update SOC dashboard with analysis results
-            document.getElementById('analysisTarget').textContent = 
-                currentScanType === 'url' ? `URL: ${currentScanData}` : `QR Code Data`;
-            document.getElementById('analysisSender').textContent = 
-                currentEmail ? currentEmail.sender : 'Unknown Sender';
-            document.getElementById('analysisSubject').textContent = 
-                currentEmail ? currentEmail.subject : 'Direct Analysis';
-            document.getElementById('analysisScore').textContent = 
-                `Risk Score: ${analysis.score}/100`;
-            
-            // Set threat level
-            const threatLevel = document.getElementById('threatLevel');
-            threatLevel.className = `threat-level ${analysis.status}`;
-            threatLevel.textContent = analysis.status === 'safe' ? '✅ SAFE' : 
-                                    analysis.status === 'suspicious' ? '⚠️ SUSPICIOUS' : '🚨 UNSAFE';
-            
-            // Update reasons
-            const reasonsContainer = document.getElementById('analysisReasons');
-            reasonsContainer.innerHTML = analysis.reasons.map(reason => 
-                `<div class="reason-item">• ${escapeHtml(reason)}</div>`
-            ).join('');
-            
-            // Update action buttons
-            const actionButtons = document.getElementById('actionButtons');
-            if (analysis.status === 'safe') {
-                actionButtons.innerHTML = `
-                    <button class="btn btn-success" onclick="openSafeLink()">🔗 Open Safe Link</button>
-                    <button class="btn btn-warning" onclick="markAsSuspicious()">⚠️ Mark as Suspicious</button>
-                    <button class="btn btn-primary" onclick="backToInbox()">Allow for All Employees</button>
-                `;
-                document.getElementById('fakeLoginSection').style.display = 'none';
-            } else if (analysis.status === 'suspicious') {
-                actionButtons.innerHTML = `
-                    <button class="btn btn-warning" onclick="proceedWithCaution()">⚠️ Proceed with Caution</button>
-                    <button class="btn btn-danger" onclick="blockContent()">🚫 Block for All Employees</button>
-                `;
-                document.getElementById('fakeLoginSection').style.display = 'none';
-            } else {
-                actionButtons.innerHTML = `
-                    <button class="btn btn-danger" onclick="blockContent()">🚫 Block for All Employees</button>
-                    <button class="btn btn-warning" onclick="markAsFalsePositive()">✅ Mark as False Positive</button>
-                `;
-                
-                // Show fake login for unsafe URLs
-                if (currentScanType === 'url') {
-                    const domain = extractDomain(currentScanData);
-                    document.getElementById('fakeLoginSection').style.display = 'block';
-                    document.getElementById('fakeLoginSection').innerHTML = `
-                        <div class="fake-login">
-                            <h3>🚨 PHISHING SIMULATION - ${domain.toUpperCase()}</h3>
-                            <p><strong>This is a simulated phishing page for training purposes</strong></p>
-                            <label>Email:</label>
-                            <input type="email" placeholder="Enter your email" id="fakeEmail">
-                            <label>Password:</label>
-                            <input type="password" placeholder="Enter your password" id="fakePassword">
-                            <button onclick="simulatePhishing()">Login</button>
-                            <p style="color: red; font-size: 12px; margin-top: 10px;">
-                                ⚠️ WARNING: This is a phishing simulation. Do not enter real credentials.
-                            </p>
+                let filtered = history;
+                if (activeRecordFilter !== 'all') {
+                    filtered = history.filter(item => item.analysis && item.analysis.status === activeRecordFilter);
+                }
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `
+                        <div style="background: var(--card-bg); border: 1px dashed var(--border-color); border-radius: 12px; padding: 40px; text-align: center; color: var(--text-muted);">
+                            <div style="font-size: 32px; margin-bottom: 8px;">🔍</div>
+                            <div style="font-size: 16px; font-weight: 600;">No ${activeRecordFilter.toUpperCase()} Records Found</div>
+                            <p style="font-size: 13px; margin-top: 4px;">Run a link scan or scan an email to record findings here.</p>
                         </div>
                     `;
+                    return;
                 }
+
+                container.innerHTML = '';
+
+                filtered.forEach(item => {
+                    const a = item.analysis || {};
+                    const status = a.status || 'suspicious';
+                    const statusBadgeClass = status === 'safe' ? 'passed' : 'triggered';
+                    const statusIcon = status === 'safe' ? '✅ SAFE LINK' : (status === 'suspicious' ? '⚠️ SUSPICIOUS LINK' : '🚨 UNSAFE LINK');
+                    
+                    const target = item.target || a.url || 'Unknown Target';
+                    const reasons = a.reasons || ["Analysis completed with default security parameters."];
+                    
+                    const borderLeftColor = status === 'safe' ? 'var(--success-green)' : (status === 'suspicious' ? 'var(--warning-amber)' : 'var(--danger-red)');
+
+                    const card = document.createElement('div');
+                    card.style.cssText = `
+                        background: var(--card-bg);
+                        border: 1px solid var(--border-color);
+                        border-left: 6px solid ${borderLeftColor};
+                        border-radius: 12px;
+                        padding: 20px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 14px;
+                    `;
+
+                    let reasonsListHTML = reasons.map(r => `<li style="margin-bottom: 6px; line-height: 1.5; color: var(--text-light);">${escapeHtml(r)}</li>`).join('');
+
+                    card.innerHTML = `
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap;">
+                            <div>
+                                <span class="rule-status-badge ${statusBadgeClass}" style="font-size: 12px; padding: 4px 10px;">${statusIcon}</span>
+                                <h3 style="font-size: 16px; font-weight: 700; margin-top: 8px; color: var(--text-light); word-break: break-all; font-family: 'JetBrains Mono', monospace;">
+                                    ${escapeHtml(target)}
+                                </h3>
+                                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                                    ${item.subject ? `Subject: ${escapeHtml(item.subject)} • ` : ''} Scanned: ${new Date(item.analyzed_at || Date.now()).toLocaleString()}
+                                </div>
+                            </div>
+
+                            <div style="text-align: right;">
+                                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase;">Composite Score</div>
+                                <div class="score-number ${status}" style="font-size: 26px;">${a.score || 0}/100</div>
+                            </div>
+                        </div>
+
+                        <!-- Educational Reason / Why link is safe/suspicious/unsafe -->
+                        <div style="background: var(--bg-dark); border: 1px solid var(--border-color); padding: 14px 16px; border-radius: 8px;">
+                            <div style="font-size: 13px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                                💡 Educational Threat Summary ("Why this link was flagged as ${status.toUpperCase()}")
+                            </div>
+                            <ul style="padding-left: 20px; font-size: 13px;">
+                                ${reasonsListHTML}
+                            </ul>
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                            <button class="btn btn-secondary" style="font-size: 12px; padding: 6px 14px;" onclick="loadAnalysisIntoSOC(${item.id})">
+                                📊 View Full SOC Building Blocks Inspection
+                            </button>
+                        </div>
+                    `;
+
+                    container.appendChild(card);
+                });
+
+            } catch (err) {
+                console.error("Error rendering records:", err);
+                container.innerHTML = '<p style="color: var(--danger-red);">Failed to load audit history.</p>';
             }
         }
 
-        // Utility functions
-        function escapeHtml(unsafe) {
-            return unsafe?.replace(/&/g, "&amp;")
-                         .replace(/</g, "&lt;")
-                         .replace(/>/g, "&gt;")
-                         .replace(/"/g, "&quot;")
-                         .replace(/'/g, "&#039;") || '';
-        }
-
-        function extractDomain(url) {
+        async function loadAnalysisIntoSOC(recordId) {
             try {
-                return new URL(url).hostname;
-            } catch {
-                return url;
+                const res = await fetch('/api/history');
+                const data = await res.json();
+                const item = (data.history || []).find(h => h.id === recordId);
+                if (item && item.analysis) {
+                    currentAnalysis = item.analysis;
+                    renderSOCDashboard();
+                    switchView('soc');
+                }
+            } catch (err) {
+                console.error(err);
             }
         }
 
-        function openSafeLink() {
-            if (currentScanType === 'url') {
-                window.open(currentScanData, '_blank');
+        // Trigger analysis flow with scanning animation (PDF Section 4 Flow)
+        async function triggerLinkScan(url) {
+            showScanAnimation();
+            
+            try {
+                const res = await fetch('/api/analyze/url', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({url: url})
+                });
+                currentAnalysis = await res.json();
+            } catch (err) {
+                console.error(err);
             }
-            backToInbox();
+            
+            hideScanAnimation();
+            renderSOCDashboard();
+            switchView('soc');
+            updateStats();
         }
 
-        function simulatePhishing() {
-            alert('🚨 PHISHING SIMULATION ALERT!\n\nThis is a training exercise. In a real scenario, your credentials would have been stolen.\n\nAlways verify URLs and sender addresses before entering login information.');
-        }
-
-        function blockContent() {
-            alert('Content has been blocked for all employees. Security team has been notified.');
-            backToInbox();
-        }
-
-        function markAsFalsePositive() {
-            alert('Content marked as false positive. Security team will review.');
-            backToInbox();
-        }
-
-        function markAsSuspicious() {
-            alert('Content marked as suspicious for further review.');
-            backToInbox();
-        }
-
-        function proceedWithCaution() {
-            alert('Proceeding with enhanced security monitoring...');
-            if (currentScanType === 'url') {
-                window.open(currentScanData, '_blank');
+        async function triggerQRScan(qrData) {
+            showScanAnimation();
+            
+            try {
+                const res = await fetch('/api/analyze/qr', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({qr_data: qrData})
+                });
+                currentAnalysis = await res.json();
+            } catch (err) {
+                console.error(err);
             }
-            backToInbox();
+            
+            hideScanAnimation();
+            renderSOCDashboard();
+            switchView('soc');
+            updateStats();
         }
 
-        function backToInbox() {
-            document.getElementById('socDashboard').style.display = 'none';
-            document.getElementById('scanPage').style.display = 'none';
-            document.getElementById('emailView').style.display = 'block';
+        function startDirectAnalysis() {
+            const input = document.getElementById('directUrlInput');
+            const val = input.value.trim();
+            if (!val) {
+                alert("Please enter a URL to scan.");
+                return;
+            }
+            triggerLinkScan(val);
         }
 
-        function showComposeModal() {
-            alert('Compose email functionality would open here in a full implementation.');
+        // Scan overlay step animation
+        function showScanAnimation() {
+            const overlay = document.getElementById('scanOverlay');
+            const text = document.getElementById('scanStatusText');
+            overlay.classList.add('active');
+
+            text.textContent = "1. Intercepting link before browser opens...";
+            setTimeout(() => { text.textContent = "2. Running Edit Distance & Homoglyph detection..."; }, 600);
+            setTimeout(() => { text.textContent = "3. Inspecting true domain structure & decoy subdomains..."; }, 1200);
+            setTimeout(() => { text.textContent = "4. Querying WHOIS domain age, SSL cert & blocklists..."; }, 1800);
+            setTimeout(() => { text.textContent = "5. Following full HTTP redirect chain..."; }, 2400);
+            setTimeout(() => { text.textContent = "6. Simulating visual layout & form similarity..."; }, 3000);
         }
 
-        // Initialize the application
-        document.addEventListener('DOMContentLoaded', loadEmails);
+        function hideScanAnimation() {
+            document.getElementById('scanOverlay').classList.remove('active');
+        }
+
+        // Render Comprehensive SOC Dashboard (PDF Breakdown)
+        function renderSOCDashboard() {
+            const container = document.getElementById('socContainer');
+            if (!currentAnalysis) {
+                container.innerHTML = '<p>No analysis loaded.</p>';
+                return;
+            }
+
+            const a = currentAnalysis;
+            const b = a.building_blocks || {};
+            const rules = a.pseudocode_rules || [];
+
+            // Threat level classes
+            const statusClass = a.status; // 'safe', 'suspicious', 'unsafe'
+            const statusIcon = a.status === 'safe' ? '✅' : (a.status === 'suspicious' ? '⚠️' : '🚨');
+            const statusTitle = a.status === 'safe' ? 'SAFE LINK - CLEARED BY BOUNCER' : (a.status === 'suspicious' ? 'SUSPICIOUS LINK DETECTED' : 'HIGH THREAT PHISHING LINK CAUGHT');
+
+            // Render Reasons List
+            let reasonsHTML = a.reasons.map(r => `<div style="padding: 6px 0; border-bottom: 1px solid var(--border-color);">• ${escapeHtml(r)}</div>`).join('');
+
+            // Render Building Blocks Cards (PDF Section 2 & 3)
+            let editHTML = b.edit_distance && b.edit_distance.length > 0 
+                ? `<div class="block-finding-box alert">🚨 ${escapeHtml(b.edit_distance[0].explanation)}</div>`
+                : `<div class="block-finding-box pass">✅ No typosquatting or edit distance anomalies detected against trusted brands.</div>`;
+
+            let homoglyphHTML = b.homoglyph && b.homoglyph.has_homoglyphs
+                ? `<div class="block-finding-box alert">🚨 ${escapeHtml(b.homoglyph.explanation)}</div>`
+                : `<div class="block-finding-box pass">✅ All domain characters are valid standard Latin script.</div>`;
+
+            let structHTML = b.domain_structure && b.domain_structure.is_decoy
+                ? `<div class="block-finding-box alert">🚨 ${escapeHtml(b.domain_structure.explanation)}</div>`
+                : `<div class="block-finding-box pass">✅ Registered Domain: <strong>${escapeHtml(b.domain_structure?.registered_domain || 'N/A')}</strong> (No decoy subdomains).</div>`;
+
+            let ageHTML = b.domain_age && b.domain_age.is_new
+                ? `<div class="block-finding-box alert">🚨 ${escapeHtml(b.domain_age.explanation)}</div>`
+                : `<div class="block-finding-box pass">✅ Domain Age: ${b.domain_age?.age_days || 'Established'} days old.</div>`;
+
+            let sslHTML = b.ssl && b.ssl.has_ssl_issues
+                ? `<div class="block-finding-box alert">🚨 ${escapeHtml(b.ssl.explanation)}</div>`
+                : `<div class="block-finding-box pass">✅ SSL Certificate: Valid HTTPS connection secured.</div>`;
+
+            let redirectHTML = b.redirect_chain && (b.redirect_chain.is_redirected || b.redirect_chain.is_shortened)
+                ? `<div class="block-finding-box alert">🚨 ${escapeHtml(b.redirect_chain.explanation)}</div>`
+                : `<div class="block-finding-box pass">✅ Direct link without hidden redirect hops.</div>`;
+
+            // Render Pseudocode Rules Card (PDF Section 5)
+            let rulesHTML = rules.map(r => `
+                <div class="rule-item ${r.triggered ? 'triggered' : ''}">
+                    <span class="rule-status-badge ${r.triggered ? 'triggered' : 'passed'}">${r.status}</span><br>
+                    <code>${escapeHtml(r.rule)}</code><br>
+                    <span style="color: var(--text-muted); font-size: 11px;">Finding: ${escapeHtml(r.finding)}</span>
+                </div>
+            `).join('');
+
+            // Phishing simulation view for unsafe links
+            let simHTML = '';
+            if (a.status === 'unsafe') {
+                simHTML = `
+                    <div class="phishing-sim-box">
+                        <h3>🚨 PHISHING TRAINING SIMULATION - CAPTURED LANDING PAGE</h3>
+                        <p style="font-size: 13px; color: var(--text-muted);">This scam site mimics an enterprise portal. Do not enter real credentials!</p>
+                        <div class="phishing-form">
+                            <input type="text" placeholder="Corporate User ID" disabled>
+                            <input type="password" placeholder="Password" disabled>
+                            <button class="btn btn-danger" onclick="alert('🚨 SECURITY TRAINING ALERT: If this were a real scam page, your password would be compromised! Always verify the domain in the address bar before logging in.')">Simulate Login Test</button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="soc-header-card ${statusClass}">
+                    <div class="threat-title-group ${statusClass}">
+                        <h2>${statusIcon} ${statusTitle}</h2>
+                        <p style="color: var(--text-muted); font-size: 14px; margin-top: 6px;">Target URL: <strong style="color: var(--text-light); font-family: 'JetBrains Mono';">${escapeHtml(a.url)}</strong></p>
+                    </div>
+                    <div class="threat-score-gauge">
+                        <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase;">Composite Risk Score</div>
+                        <div class="score-number ${statusClass}">${a.score}/100</div>
+                    </div>
+                </div>
+
+                <!-- Educational Explanations Box (Section 4 Requirement) -->
+                <div class="building-block-card">
+                    <h3>💡 Educational Threat Summary ("Why this link was flagged")</h3>
+                    <div style="font-size: 14px; line-height: 1.6; color: var(--text-light);">
+                        ${reasonsHTML}
+                    </div>
+                </div>
+
+                <!-- 7 PDF Building Blocks Breakdown -->
+                <h3 style="font-size: 18px; color: var(--accent-cyan); margin-top: 10px;">🧩 Link Safety Building Blocks Inspection</h3>
+                <div class="flow-grid">
+                    <div class="building-block-card">
+                        <h3>2.1 Edit Distance (Typosquatting)</h3>
+                        ${editHTML}
+                    </div>
+
+                    <div class="building-block-card">
+                        <h3>2.2 Homoglyph Detection</h3>
+                        ${homoglyphHTML}
+                    </div>
+
+                    <div class="building-block-card">
+                        <h3>2.3 True Domain Structure</h3>
+                        ${structHTML}
+                    </div>
+
+                    <div class="building-block-card">
+                        <h3>3.1 Domain Age (WHOIS)</h3>
+                        ${ageHTML}
+                    </div>
+
+                    <div class="building-block-card">
+                        <h3>3.2 SSL Certificate Status</h3>
+                        ${sslHTML}
+                    </div>
+
+                    <div class="building-block-card">
+                        <h3>3.3 Redirect Chain Tracing</h3>
+                        ${redirectHTML}
+                    </div>
+                </div>
+
+                <!-- Evaluated Pseudocode Logic Card (Section 5 from PDF) -->
+                <div class="pseudocode-card">
+                    <h3>⚡ Evaluated Pseudocode Security Rules (Section 5 Logic)</h3>
+                    ${rulesHTML}
+                </div>
+
+                ${simHTML}
+
+                <!-- Action Buttons Panel -->
+                <div class="action-bar">
+                    ${a.status === 'safe' 
+                        ? `<button class="btn btn-success" onclick="window.open('${escapeHtml(a.url)}', '_blank')">🔗 Open Safe Link</button>` 
+                        : `<button class="btn btn-danger" onclick="blockTarget('${escapeHtml(a.url)}')">🚫 Block Domain for All Employees</button>`
+                    }
+                    <button class="btn btn-warning" onclick="alert('Whitelisted for organization policy.')">✅ Whitelist / Allow</button>
+                    <button class="btn btn-secondary" onclick="switchView('inbox')">← Return to Inbox</button>
+                </div>
+            `;
+        }
+
+        async function blockTarget(target) {
+            try {
+                const res = await fetch('/api/actions/block', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({target: target})
+                });
+                const data = await res.json();
+                alert(`🚫 ${data.message}`);
+                updateStats();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function updateStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const stats = await res.json();
+                document.getElementById('statTotal').textContent = stats.total_analyses;
+                document.getElementById('statSafe').textContent = stats.safe_analyses;
+                document.getElementById('statSuspicious').textContent = stats.suspicious_analyses;
+                document.getElementById('statUnsafe').textContent = stats.unsafe_analyses;
+
+                const tabSafe = document.getElementById('tabFilterSafe');
+                if (tabSafe) {
+                    tabSafe.textContent = `Safe (${stats.safe_analyses})`;
+                    document.getElementById('tabFilterSuspicious').textContent = `Suspicious (${stats.suspicious_analyses})`;
+                    document.getElementById('tabFilterUnsafe').textContent = `Unsafe (${stats.unsafe_analyses})`;
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function escapeHtml(str) {
+            return str ? str.toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;") : '';
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadEmails();
+            updateStats();
+        });
     </script>
 </body>
 </html>
